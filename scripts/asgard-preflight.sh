@@ -108,7 +108,13 @@ fi
 # ── 3. host services (native, not in cluster) ─────────────────────────────
 section "🖥️  Host services"
 hc() { local n="$1" u="$2"; if curl -sf --max-time 4 "$u" >/dev/null 2>&1; then ok "$n"; else fail "$n unreachable ($u)"; fi; }
-hc "Heimdall gateway :8080" "http://localhost:8080/health"
+# INC-2026-09-22: probe /ready, not /health. /health only answers after the
+# gateway has fetched GET /v1/models from mlx_lm (:8081) using its 300 s
+# proxy client, so whenever the mini is swapping or gemma is mid-generation
+# the 4 s budget here expires and the watchdog reports the GATEWAY as down
+# while it is serving fine (5 OK→DEGRADED→RECOVERED flaps in 4 days). /ready
+# is gateway-only (sub-ms). Backend health stays visible as the WARN below.
+hc "Heimdall gateway :8080" "http://localhost:8080/ready"
 # :8081 mlx server has no /health; check the port is listening + model loaded
 if curl -sf --max-time 5 "http://localhost:8081/v1/models" >/dev/null 2>&1; then ok "Heimdall MLX :8081 (model server)"; else warn "Heimdall MLX :8081 not responding /v1/models"; fi
 
