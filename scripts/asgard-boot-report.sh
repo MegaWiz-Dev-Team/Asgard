@@ -84,7 +84,11 @@ host_census() {
     "Heimdall gateway:8080|http|http://localhost:8080/health"
     "Heimdall MLX:8081|http|http://localhost:8081/v1/models"
     "Heimdall VLM-q4:8082|tcp|8082"
-    "Heimdall VLM-q8:8083|tcp|8083"
+    # VLM-q8:8083 parked 2026-09-22 (memory pressure; Syn at 0 replicas — its only
+    # consumer). launchd job is `launchctl disable`d so a reboot does not revive it.
+    # When Syn comes back: launchctl enable + bootstrap the plist, then restore
+    # this line.  Until then it must not count as an outage.
+    # "Heimdall VLM-q8:8083|tcp|8083"
     # VLM-qwen2:8087 retired 2026-09-19 (launchd job removed, weights deleted) —
     # it stayed here and cost a permanent "1 host down" on every boot report.
     "Syn AppleVision|launchd|com.asgard.syn-applevision"
