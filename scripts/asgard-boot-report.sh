@@ -36,7 +36,10 @@ done
 # ── tunables ───────────────────────────────────────────────────────────────
 BOOT_WINDOW="${BOOT_WINDOW:-1800}"    # only treat a run as a real boot if uptime < this (s)
 KUBE_NS="${KUBE_NS:-asgard asgard-infra wazuh}"
-CLUSTER_WAIT="${CLUSTER_WAIT:-600}"   # max seconds to wait for kubectl to reach the cluster
+# INC-2026-09-25: the mini's node went Ready 705 s after boot (boot 17:37:49 →
+# NodeReady 17:49:34) — the third "cluster-down" report whose only fault was a
+# 600 s window. Wait up to 25 min; BOOT_WINDOW (30 min) still bounds the run.
+CLUSTER_WAIT="${CLUSTER_WAIT:-1500}"  # max seconds to wait for kubectl to reach the cluster
 SETTLE_MAX="${SETTLE_MAX:-900}"       # max seconds to wait for pods to become ready
 POLL="${POLL:-20}"                    # seconds between settle polls
 MIN_WORKLOADS="${MIN_WORKLOADS:-25}"  # don't declare "all up" until we've seen at least this many active workloads (guards against an empty/early cluster reading 0-down)
@@ -82,7 +85,8 @@ host_census() {
     "Heimdall MLX:8081|http|http://localhost:8081/v1/models"
     "Heimdall VLM-q4:8082|tcp|8082"
     "Heimdall VLM-q8:8083|tcp|8083"
-    "Heimdall VLM-qwen2:8087|tcp|8087"
+    # VLM-qwen2:8087 retired 2026-09-19 (launchd job removed, weights deleted) —
+    # it stayed here and cost a permanent "1 host down" on every boot report.
     "Syn AppleVision|launchd|com.asgard.syn-applevision"
   )
   local c name kind arg
