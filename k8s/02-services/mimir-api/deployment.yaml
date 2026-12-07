@@ -81,6 +81,9 @@ spec:
             # Oum Oum kiosk nurse (/api/v1/oumoum): the packed knowledge cards.
             - name: OUMOUM_DATA_DIR
               value: /data/oumoum
+            # Ready-made clips of the 3D Oum Oum speaking each line (index.json + mp4).
+            - name: OUMOUM_SPEECH_DIR
+              value: /data/oumoum-speech
           envFrom:
             - secretRef:
                 name: asgard-secrets
@@ -94,6 +97,9 @@ spec:
           volumeMounts:
             - name: oumoum-cards
               mountPath: /data/oumoum
+              readOnly: true
+            - name: oumoum-speech
+              mountPath: /data/oumoum-speech
               readOnly: true
           readinessProbe:
             httpGet:
@@ -115,6 +121,12 @@ spec:
           configMap:
             name: mimir-oumoum-cards
             optional: true
+        # From `speech_pack.py install` (outside the repos; ~2 MB per spoken line, too big for a
+        # ConfigMap). Empty or no index.json = replies carry no `speech`, nothing else changes.
+        - name: oumoum-speech
+          hostPath:
+            path: "/Volumes/T7 Shield/asgard-data/mimir/oumoum-speech"
+            type: DirectoryOrCreate
 ---
 apiVersion: v1
 kind: Service
