@@ -78,9 +78,23 @@ spec:
               value: "http://fafnir-vault.asgard.svc.cluster.local:8200"
             - name: RUST_LOG
               value: info
+            # Oum Oum kiosk nurse (/api/v1/oumoum): the packed knowledge cards.
+            - name: OUMOUM_DATA_DIR
+              value: /data/oumoum
           envFrom:
             - secretRef:
                 name: asgard-secrets
+            # Oum Oum: OUMOUM_API_KEY_SHA256, OUMOUM_PORTAL_URL,
+            # OUMOUM_PORTAL_KEY, OUMOUM_BOOKING_URL. Created by hand, never in
+            # git. Without it every /api/v1/oumoum call is refused; the rest
+            # of Mimir is unaffected.
+            - secretRef:
+                name: mimir-oumoum
+                optional: true
+          volumeMounts:
+            - name: oumoum-cards
+              mountPath: /data/oumoum
+              readOnly: true
           readinessProbe:
             httpGet:
               path: /healthz
@@ -94,6 +108,13 @@ spec:
             limits:
               memory: 1Gi
               cpu: 1000m
+      volumes:
+        # From `oumoum_kb pack` (Mimir ro-ai-bridge); kb_version is in kb.json.
+        # Missing = /api/v1/oumoum/ask answers 503, nothing else changes.
+        - name: oumoum-cards
+          configMap:
+            name: mimir-oumoum-cards
+            optional: true
 ---
 apiVersion: v1
 kind: Service
