@@ -41,8 +41,10 @@ spec:
               value: bolt://neo4j.asgard-infra.svc:7687
             - name: NEO4J_USER
               value: neo4j
+            # Neo4j (asgard-infra) is scaled to 0. With "true", every graph
+            # lookup waits on connection retries; set it back when Neo4j runs.
             - name: USE_NEO4J_GRAPH
-              value: "true"
+              value: "false"
             - name: OLLAMA_API_URL
               value: http://host.docker.internal:8080/v1
             - name: OLLAMA_URL
